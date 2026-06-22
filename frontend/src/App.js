@@ -12,7 +12,8 @@ import ProductDetail from "./pages/listing/ProductDetail";
 import Checkout from "./pages/listing/Checkout";
 import NotFound from "./pages/NotFound";
 import Messages from "./pages/chat/Messages";
-
+import MyOrders from "./pages/orders/MyOrders";
+import OrderDetail from "./pages/orders/OrderDetail";
 function App() {
   return (
     <AuthProvider>
@@ -27,6 +28,8 @@ function App() {
           <Route path="/listing/:id" element={<ProductDetail />} />
           <Route path="/checkout/:id" element={<Checkout />} />
           <Route path="/messages" element={<Messages />} />
+          <Route path="/orders" element={<MyOrders />} />
+          <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
