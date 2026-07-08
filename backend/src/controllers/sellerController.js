@@ -150,3 +150,28 @@ exports.updateOrderStatus = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server Error: " + error.message });
   }
 };
+// 7. Toggle Hide/Show listing (Ẩn / Hiện sản phẩm)
+exports.toggleListingStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.id || req.user?._id || req.userId;
+
+    const listing = await Listing.findOne({ _id: id, sellerId: userId });
+    if (!listing) {
+      return res.status(404).json({ success: false, message: "Product not found!" });
+    }
+
+    // Nếu đang active thì ẩn thành inactive, và ngược lại
+    listing.status = listing.status === "active" ? "inactive" : "active";
+    await listing.save();
+
+    return res.status(200).json({ 
+      success: true, 
+      message: `Product is now ${listing.status}!`, 
+      status: listing.status 
+    });
+  } catch (error) {
+    console.error("🔥 Error in toggleListingStatus:", error.message);
+    return res.status(500).json({ success: false, message: "Server Error: " + error.message });
+  }
+};

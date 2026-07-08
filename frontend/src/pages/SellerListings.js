@@ -91,7 +91,18 @@ export default function SellerListings() {
       } catch (err) { alert("Delete error: " + err.message); }
     }
   };
-
+  const handleToggleStatus = async (id) => {
+  try {
+    // Gọi đến hàm tương tác API (hoặc dùng thẳng axios.patch(`/api/seller/listings/${id}/toggle`))
+    // Giả sử gọi qua service:
+    const res = await updateListing(id, { status: listings.find(item => item._id === id).status === "active" ? "inactive" : "active" });
+    if (res.data.success) {
+      loadListings(); // Tải lại danh sách để cập nhật giao diện
+    }
+  } catch (err) {
+    alert("Error changing status: " + err.message);
+  }
+};
   return (
     <div className="flex min-h-screen bg-gray-50 font-sans">
       
@@ -220,8 +231,20 @@ export default function SellerListings() {
                     <td className="p-4 font-medium">{item.totalQuantity} units</td>
                     
                     {/* 🔥 ĐÃ THAY NÚT CHỮ THÀNH ICON EDIT (BÚT CHÌ) & DELETE (THÙNG RÁC) */}
+                    <td className="p-4">
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide ${item.status === 'active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-300'}`}>
+                        {item.status === 'active' ? '🟢 Active' : '⚫ Hidden'}
+                      </span>
+                    </td>
                     <td className="p-4 text-center">
                       <div className="flex items-center justify-center gap-2">
+                        <button 
+                          onClick={() => handleToggleStatus(item._id, item.status)}
+                          className={`p-2 border rounded-md transition-all shadow-sm ${item.status === 'active' ? 'text-amber-600 border-amber-100 bg-amber-50/30 hover:bg-amber-600 hover:text-white' : 'text-slate-500 border-slate-200 bg-slate-100 hover:bg-slate-600 hover:text-white'}`}
+                          title={item.status === 'active' ? "Hide Item" : "Show Item"}
+                        >
+                          {item.status === 'active' ? '👁️' : '🙈'}
+                        </button>
                         {/* Nút Sửa */}
                         <button 
                           onClick={() => handleEditClick(item)}

@@ -36,5 +36,5 @@ router.delete("/listings/:id", sellerController.deleteListing);
 // 5. Các API Đơn hàng
 router.get("/orders", sellerController.getSellerOrders);
 router.patch("/orders/:id/status", sellerController.updateOrderStatus);
-
+router.patch("/listings/:id/toggle", sellerController.toggleListingStatus);
 module.exports = router;
