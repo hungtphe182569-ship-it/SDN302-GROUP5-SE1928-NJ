@@ -13,6 +13,8 @@ import Checkout from "./pages/listing/Checkout";
 import ReviewOrder from "./pages/listing/ReviewOrder";
 import NotFound from "./pages/NotFound";
 import Messages from "./pages/chat/Messages";
+import SellerListings from "./pages/SellerListings";
+import SellerOrders from "./pages/SellerOrders";
 
 function App() {
   return (
@@ -29,6 +31,8 @@ function App() {
           <Route path="/checkout/:id" element={<Checkout />} />
           <Route path="/review/:orderId" element={<ReviewOrder />} />
           <Route path="/messages" element={<Messages />} />
+          <Route path="/seller/listings" element={<SellerListings />} />
+          <Route path="/seller/orders" element={<SellerOrders />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
