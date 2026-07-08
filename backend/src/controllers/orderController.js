@@ -42,8 +42,8 @@ exports.createOrder = async (req, res) => {
       },
       shippingAddress,
       paymentMethod,
-      status: "awaiting_payment",
-      paymentStatus: "pending",
+      status: "awaiting_shipment",
+      paymentStatus: paymentMethod === "COD" ? "pending" : "paid",
     });
 
     // Giảm số lượng tồn kho
