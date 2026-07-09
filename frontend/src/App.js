@@ -13,6 +13,9 @@ import Checkout from "./pages/listing/Checkout";
 import ReviewOrder from "./pages/listing/ReviewOrder";
 import NotFound from "./pages/NotFound";
 import Messages from "./pages/chat/Messages";
+import CreateDispute from "./pages/dispute/CreateDispute";
+import DisputeList from "./pages/dispute/DisputeList";
+import DisputeDetail from "./pages/dispute/DisputeDetail";
 
 function App() {
   return (
@@ -30,6 +33,10 @@ function App() {
           <Route path="/review/:orderId" element={<ReviewOrder />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/disputes/create/:orderId" element={<CreateDispute />} />
+          <Route path="/disputes/my" element={<DisputeList />} />
+          <Route path="/disputes/:id" element={<DisputeDetail />} />
+
         </Routes>
       </BrowserRouter>
     </AuthProvider>
