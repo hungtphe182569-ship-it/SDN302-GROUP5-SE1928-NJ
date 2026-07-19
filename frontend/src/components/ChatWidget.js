@@ -4,7 +4,15 @@ import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5000");
+let socket = null;
+const getSocket = (token) => {
+  if (!socket) {
+    socket = io("http://localhost:5000", {
+      auth: { token },
+    });
+  }
+  return socket;
+};
 
 function ChatWidget({
   sellerId,
@@ -28,22 +36,23 @@ function ChatWidget({
 
   useEffect(() => {
     if (!user) return;
-    socket.emit("user:join", user._id);
+    const token = localStorage.getItem("token");
+    const s = getSocket(token);
 
-    socket.on("message:receive", (message) => {
+    s.on("message:receive", (message) => {
       setMessages((prev) => {
         if (prev.find((m) => m._id === message._id)) return prev;
         return [...prev, message];
       });
     });
 
-    socket.on("typing:start", () => setIsTyping(true));
-    socket.on("typing:stop", () => setIsTyping(false));
+    s.on("typing:start", () => setIsTyping(true));
+    s.on("typing:stop", () => setIsTyping(false));
 
     return () => {
-      socket.off("message:receive");
-      socket.off("typing:start");
-      socket.off("typing:stop");
+      s.off("message:receive");
+      s.off("typing:start");
+      s.off("typing:stop");
     };
   }, [user]);
 
@@ -65,7 +74,10 @@ function ChatWidget({
         listingId: listingId || null,
       });
       setConversation(res.data);
-      socket.emit("conversation:join", res.data._id);
+      getSocket(localStorage.getItem("token")).emit(
+        "conversation:join",
+        res.data._id,
+      );
       const msgRes = await api.get(
         `/chat/conversations/${res.data._id}/messages`,
       );
@@ -81,12 +93,14 @@ function ChatWidget({
     if (!input.trim() || !conversation) return;
     const content = input.trim();
     setInput("");
-    socket.emit("message:send", {
+    getSocket(localStorage.getItem("token")).emit("message:send", {
       conversationId: conversation._id,
       content,
-      senderId: user._id,
+      // senderId tự lấy từ JWT
     });
-    socket.emit("typing:stop", { conversationId: conversation._id });
+    getSocket(localStorage.getItem("token")).emit("typing:stop", {
+      conversationId: conversation._id,
+    });
   };
 
   const handleKeyDown = (e) => {
@@ -94,10 +108,14 @@ function ChatWidget({
       e.preventDefault();
       handleSend();
     }
-    socket.emit("typing:start", { conversationId: conversation?._id });
+    getSocket(localStorage.getItem("token")).emit("typing:start", {
+      conversationId: conversation?._id,
+    });
     clearTimeout(typingTimeout.current);
     typingTimeout.current = setTimeout(() => {
-      socket.emit("typing:stop", { conversationId: conversation?._id });
+      getSocket(localStorage.getItem("token")).emit("typing:stop", {
+        conversationId: conversation?._id,
+      });
     }, 1500);
   };
 

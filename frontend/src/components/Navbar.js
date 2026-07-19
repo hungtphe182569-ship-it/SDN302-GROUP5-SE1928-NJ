@@ -24,7 +24,7 @@ function Navbar({ hideCategories = false }) {
     { label: "Recently Viewed", to: null },
     { label: "Bids/Offers", to: null },
     { label: "Watchlist", to: null },
-    { label: "Purchase History", to: null },
+    { label: "Purchase History / My Orders", to: "/my-orders" },
     { label: "Buy Again", to: null },
     { label: "Selling", to: "/seller/listings" },
     { label: "Saved Feed", to: null },
@@ -298,7 +298,7 @@ function Navbar({ hideCategories = false }) {
               "Home and garden",
               "Deals",
               "Sell",
-            ].map((item) => 
+            ].map((item) =>
               item === "Sell" ? (
                 <Link
                   key={item}
@@ -314,7 +314,7 @@ function Navbar({ hideCategories = false }) {
                 >
                   {item}
                 </span>
-              )
+              ),
             )}
           </div>
         </div>

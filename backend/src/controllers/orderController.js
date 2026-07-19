@@ -13,7 +13,6 @@ exports.createOrder = async (req, res) => {
       return res.status(400).json({ message: "Không đủ hàng" });
     }
 
-    // Seller không được tự mua hàng của mình
     if (listing.sellerId.toString() === req.userId) {
       return res
         .status(403)
@@ -46,7 +45,6 @@ exports.createOrder = async (req, res) => {
       paymentStatus: paymentMethod === "COD" ? "pending" : "paid",
     });
 
-    // Giảm số lượng tồn kho
     listing.totalQuantity -= quantity;
     await listing.save();
 
@@ -92,7 +90,6 @@ exports.getOrder = async (req, res) => {
 
     if (!order) return res.status(404).json({ message: "Order không tồn tại" });
 
-    // Chỉ buyer hoặc seller của order mới xem được
     if (
       order.buyerId._id.toString() !== req.userId &&
       order.sellerId._id.toString() !== req.userId
@@ -135,7 +132,14 @@ exports.cancelOrder = async (req, res) => {
     if (order.buyerId.toString() !== req.userId) {
       return res.status(403).json({ message: "Không có quyền" });
     }
-    if (!["pending", "awaiting_payment"].includes(order.status)) {
+
+    // Fix: cho phép cancel cả awaiting_shipment
+    const cancellableStatuses = [
+      "pending",
+      "awaiting_payment",
+      "awaiting_shipment",
+    ];
+    if (!cancellableStatuses.includes(order.status)) {
       return res
         .status(400)
         .json({ message: "Không thể hủy đơn ở trạng thái này" });
@@ -144,9 +148,7 @@ exports.cancelOrder = async (req, res) => {
     order.status = "cancelled";
 
     // Hoàn lại tồn kho
-    const listing = await require("../models/Listing").findById(
-      order.listingId,
-    );
+    const listing = await Listing.findById(order.listingId);
     if (listing) {
       listing.totalQuantity += order.quantity;
       await listing.save();
