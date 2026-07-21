@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
-import ChatWidget from "../../components/ChatWidget";
 import StarRating from "../../components/StarRating";
 import SellerReputation from "../../components/SellerReputation";
 
@@ -233,7 +232,8 @@ function ProductReviewModal({ listing, user, onClose, onSubmitted }) {
             maxLength={1000}
             rows={5}
             placeholder="Share more about your experience..."
-            className="mt-6 w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            disabled={user && !checkingOrder && !eligibleOrder}
+            className="mt-6 w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400"
           />
 
           {!user && (
@@ -247,9 +247,30 @@ function ProductReviewModal({ listing, user, onClose, onSubmitted }) {
             </p>
           )}
           {user && !checkingOrder && !eligibleOrder && (
-            <p className="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
-              Only buyers with a delivered, unreviewed order can review this product.
-            </p>
+            <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3">
+              <p className="text-sm font-semibold text-amber-800">
+                Review is available after delivery
+              </p>
+              <p className="mt-1 text-sm text-amber-700">
+                This account does not have a delivered, unreviewed order for this product yet.
+              </p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/checkout/${listing._id}`)}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                >
+                  Buy this product
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/my-orders")}
+                  className="rounded-lg border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-amber-800 transition hover:border-amber-300"
+                >
+                  Check my orders
+                </button>
+              </div>
+            </div>
           )}
           {error && (
             <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -262,7 +283,11 @@ function ProductReviewModal({ listing, user, onClose, onSubmitted }) {
             disabled={submitting || checkingOrder || (user && !eligibleOrder)}
             className="mt-6 w-full rounded-xl bg-blue-600 py-3 text-base font-semibold text-white transition hover:bg-blue-700 disabled:bg-blue-300"
           >
-            {submitting ? "Submitting..." : "Submit review"}
+            {submitting
+              ? "Submitting..."
+              : user && !checkingOrder && !eligibleOrder
+                ? "No eligible order"
+                : "Submit review"}
           </button>
         </form>
       </div>
@@ -548,16 +573,6 @@ function ProductDetail() {
               >
                 View seller profile
               </Link>
-              {user?._id !== listing.sellerId?._id && (
-                <ChatWidget
-                  sellerId={listing.sellerId?._id}
-                  sellerName={listing.sellerId?.username}
-                  sellerReputation={listing.sellerReputation}
-                  listingId={listing._id}
-                  listingTitle={listing.title}
-                  buttonStyle="small"
-                />
-              )}
             </div>
           </div>
         </div>
