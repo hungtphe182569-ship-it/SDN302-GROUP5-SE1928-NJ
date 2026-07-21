@@ -1,12 +1,9 @@
 const Dispute = require("../models/Dispute");
-
-// Thêm import Model Order ở đầu file nếu chưa có
 const Order = require("../models/Order");
-const Dispute = require("../models/Dispute");
 
+// [POST] Tạo khiếu nại mới
 exports.createDispute = async (req, res) => {
   try {
-    // Frontend KHÔNG CẦN gửi sellerId lên nữa
     const { orderId, reason, description, evidenceImages } = req.body;
 
     // Truy vấn đơn hàng gốc để tìm chính xác chủ shop là ai
@@ -32,12 +29,24 @@ exports.createDispute = async (req, res) => {
     });
 
     await newDispute.save();
+
+    // ---------------------------------------------------------
+    // MOCK NOTIFICATION CHO ADMIN
+    // ---------------------------------------------------------
+    console.log("\n=================================================");
+    console.log(`🚨 [SYSTEM MOCK] THÔNG BÁO GỬI TỚI ADMIN`);
+    console.log(`- Có khiếu nại mới từ Đơn hàng: ${order._id}`);
+    console.log(`- Lý do: ${reason}`);
+    console.log(`- Người mua (Buyer ID): ${req.userId}`);
+    console.log("=================================================\n");
+
     res.status(201).json(newDispute);
   } catch (error) {
     res.status(500).json({ message: "Lỗi server khi tạo khiếu nại" });
   }
 };
 
+// [GET] Lấy danh sách khiếu nại (Có phân quyền)
 exports.getDisputes = async (req, res) => {
   try {
     let filter = {};
@@ -59,25 +68,50 @@ exports.getDisputes = async (req, res) => {
     res.status(500).json({ message: "Lỗi tải danh sách khiếu nại" });
   }
 };
-// [PATCH] Cập nhật trạng thái
+
+// [PATCH] Cập nhật trạng thái và ghi nhận Timeline
 exports.updateDisputeStatus = async (req, res) => {
   try {
-    const { status, sellerResponse } = req.body; // Bắt thêm biến sellerResponse
+    const { status, sellerResponse } = req.body;
     
+    // Tạo bản ghi lịch sử mới dựa trên người đang thao tác
+    let actorRole = req.userRole || "system";
+    let actionNote = "Cập nhật trạng thái";
+
+    if (status === "SELLER_RESPONDED") {
+      actionNote = `Shop đã phản hồi: ${sellerResponse}`;
+    } else if (status === "CLOSED") {
+      actionNote = "Khiếu nại đã được rút lại / đóng";
+    }
+
+    const newTimelineEvent = {
+      actor: actorRole,
+      action: status,
+      note: actionNote,
+      timestamp: new Date()
+    };
+
     const dispute = await Dispute.findByIdAndUpdate(
       req.params.id,
       { 
         status: status, 
-        sellerResponse: sellerResponse 
+        sellerResponse: sellerResponse,
+        $push: { timeline: newTimelineEvent } // Nhét sự kiện mới vào mảng
       },
       { new: true }
     );
+
+    if (!dispute) {
+      return res.status(404).json({ message: "Không tìm thấy khiếu nại" });
+    }
+
     res.status(200).json(dispute);
   } catch (error) {
     res.status(500).json({ message: "Lỗi cập nhật trạng thái" });
   }
 };
 
+// [GET] Lấy chi tiết khiếu nại
 exports.getDisputeById = async (req, res) => {
   try {
     const dispute = await Dispute.findById(req.params.id)
