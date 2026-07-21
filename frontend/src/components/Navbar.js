@@ -24,9 +24,9 @@ function Navbar({ hideCategories = false }) {
     { label: "Recently Viewed", to: null },
     { label: "Bids/Offers", to: null },
     { label: "Watchlist", to: null },
-    { label: "Purchase History", to: null },
+    { label: "Purchase History / My Orders", to: "/my-orders" },
     { label: "Buy Again", to: null },
-    { label: "Selling", to: "/sell" },
+    { label: "Selling", to: "/seller/listings" },
     { label: "Saved Feed", to: null },
     { label: "Saved Searches", to: null },
     { label: "Saved Sellers", to: null },
@@ -74,7 +74,7 @@ function Navbar({ hideCategories = false }) {
           <div className="flex gap-4 items-center">
             <span className="hover:underline cursor-pointer">Ship to 🇻🇳</span>
             <span className="text-gray-300">|</span>
-            <Link to="/sell" className="hover:underline">
+            <Link to="/seller/listings" className="hover:underline">
               Sell
             </Link>
             <div className="flex items-center gap-1 cursor-pointer hover:underline">
@@ -298,14 +298,24 @@ function Navbar({ hideCategories = false }) {
               "Home and garden",
               "Deals",
               "Sell",
-            ].map((item) => (
-              <span
-                key={item}
-                className="hover:underline cursor-pointer whitespace-nowrap"
-              >
-                {item}
-              </span>
-            ))}
+            ].map((item) =>
+              item === "Sell" ? (
+                <Link
+                  key={item}
+                  to="/seller/listings"
+                  className="hover:underline whitespace-nowrap text-gray-700"
+                >
+                  {item}
+                </Link>
+              ) : (
+                <span
+                  key={item}
+                  className="hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  {item}
+                </span>
+              ),
+            )}
           </div>
         </div>
       )}
