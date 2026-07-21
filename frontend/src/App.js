@@ -18,6 +18,9 @@ import Sell from "./pages/Sell";
 import SellerOrders from "./pages/SellerOrders";
 import MyOrders from "./pages/orders/MyOrders";
 import OrderDetail from "./pages/orders/OrderDetail";
+import CreateDispute from "./pages/dispute/CreateDispute";
+import DisputeList from "./pages/dispute/DisputeList";
+import DisputeDetail from "./pages/dispute/DisputeDetail";
 
 function App() {
   return (
