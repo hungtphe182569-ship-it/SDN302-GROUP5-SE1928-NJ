@@ -1,5 +1,129 @@
 const Listing = require("../models/Listing");
 const Order = require("../models/Order"); 
+const mongoose = require("mongoose");
+const User = require("../models/User");
+const Review = require("../models/Review");
+const { attachSellerReputation, getSellerReputation } = require("../utils/sellerReputation");
+
+exports.getSellerProfile = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid seller id" });
+    }
+
+    const seller = await User.findOne({
+      _id: req.params.id,
+      role: "seller",
+      isActive: true,
+    }).select("name username avatar sellerProfile createdAt");
+
+    if (!seller) {
+      return res.status(404).json({ success: false, message: "Seller not found" });
+    }
+
+    const [reputation, listings, reviews] = await Promise.all([
+      getSellerReputation(seller._id),
+      Listing.find({ sellerId: seller._id, status: "active" })
+        .populate("sellerId", "name username avatar")
+        .sort({ createdAt: -1 }),
+      Review.find({ sellerId: seller._id })
+        .populate("buyerId", "name username avatar")
+        .populate("listingId", "title images")
+        .sort({ createdAt: -1 })
+        .limit(20),
+    ]);
+
+    const listingsWithReputation = await attachSellerReputation(listings);
+
+    return res.json({
+      success: true,
+      data: {
+        seller,
+        reputation,
+        listings: listingsWithReputation,
+        reviews,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.updateSellerProfile = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const {
+      name,
+      username,
+      avatar,
+      storeName,
+      bio,
+      phone,
+      location,
+      businessType,
+      responseTime,
+      returnPolicy,
+      shippingFrom,
+    } = req.body;
+
+    const seller = await User.findOne({ _id: userId, role: "seller" });
+    if (!seller) {
+      return res.status(404).json({ success: false, message: "Seller not found" });
+    }
+
+    const nextUsername = username?.trim();
+    if (nextUsername && nextUsername !== seller.username) {
+      const existingUser = await User.findOne({
+        username: nextUsername,
+        _id: { $ne: userId },
+      });
+      if (existingUser) {
+        return res.status(400).json({ success: false, message: "Username already exists" });
+      }
+      seller.username = nextUsername;
+    }
+
+    if (name?.trim()) seller.name = name.trim();
+    if (req.file?.path) {
+      seller.avatar = req.file.path;
+    } else if (typeof avatar === "string") {
+      seller.avatar = avatar.trim();
+    }
+
+    seller.sellerProfile = {
+      ...seller.sellerProfile,
+      storeName: storeName?.trim() || seller.sellerProfile?.storeName || "",
+      bio: bio?.trim() || seller.sellerProfile?.bio || "",
+      phone: phone?.trim() || seller.sellerProfile?.phone || "",
+      location: location?.trim() || seller.sellerProfile?.location || "",
+      businessType:
+        businessType?.trim() || seller.sellerProfile?.businessType || "Individual",
+      responseTime:
+        responseTime?.trim() || seller.sellerProfile?.responseTime || "Within 24 hours",
+      returnPolicy:
+        returnPolicy?.trim() || seller.sellerProfile?.returnPolicy || "30-day returns",
+      shippingFrom:
+        shippingFrom?.trim() || seller.sellerProfile?.shippingFrom || "",
+    };
+
+    await seller.save();
+
+    return res.json({
+      success: true,
+      data: {
+        _id: seller._id,
+        email: seller.email,
+        name: seller.name,
+        username: seller.username,
+        role: seller.role,
+        avatar: seller.avatar,
+        sellerProfile: seller.sellerProfile,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
 
 // 1. Get listings belonging to the logged-in seller
 exports.getSellerListings = async (req, res) => {

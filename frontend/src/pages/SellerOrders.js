@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getMyOrders, updateOrderStatus } from "../services/sellerService";
+import { useAuth } from "../context/AuthContext";
 
 export default function SellerOrders() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
@@ -68,6 +70,12 @@ export default function SellerOrders() {
 
           <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-150 bg-blue-600 text-white shadow-lg shadow-blue-600/20">
             <span className="text-lg">📋</span> Received Orders
+          </button>
+          <button
+            onClick={() => navigate(`/seller/${user?._id}`)}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-150 hover:bg-slate-800 hover:text-white"
+          >
+            <span className="text-lg">Profile</span>
           </button>
         </nav>
       </aside>

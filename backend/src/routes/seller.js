@@ -4,7 +4,10 @@ const sellerController = require("../controllers/sellerController.js");
 const { upload } = require("../config/cloudinary.js"); 
 const authMiddleware = require("../middleware/auth.js");
 
+router.get("/:id/profile", sellerController.getSellerProfile);
+
 router.use(authMiddleware);
+router.patch("/profile", upload.single("avatar"), sellerController.updateSellerProfile);
 
 // 1. API Lấy danh sách sản phẩm
 router.get("/listings", sellerController.getSellerListings);

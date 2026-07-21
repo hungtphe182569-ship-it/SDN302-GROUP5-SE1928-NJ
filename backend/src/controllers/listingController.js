@@ -1,4 +1,5 @@
 const Listing = require("../models/Listing");
+const { attachSellerReputation } = require("../utils/sellerReputation");
 
 // GET /api/listings - lấy tất cả listings
 exports.getListings = async (req, res) => {
@@ -25,14 +26,15 @@ exports.getListings = async (req, res) => {
     const skip = (page - 1) * limit;
     const total = await Listing.countDocuments(filter);
     const listings = await Listing.find(filter)
-      .populate("sellerId", "name username")
+      .populate("sellerId", "name username avatar sellerProfile")
       .populate("categoryId", "name slug")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(Number(limit));
+    const listingsWithReputation = await attachSellerReputation(listings);
 
     res.json({
-      listings,
+      listings: listingsWithReputation,
       total,
       page: Number(page),
       totalPages: Math.ceil(total / limit),
@@ -46,7 +48,7 @@ exports.getListings = async (req, res) => {
 exports.getListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id)
-      .populate("sellerId", "name username")
+      .populate("sellerId", "name username avatar sellerProfile")
       .populate("categoryId", "name slug");
 
     if (!listing) {
@@ -57,7 +59,9 @@ exports.getListing = async (req, res) => {
     listing.stats.views += 1;
     await listing.save();
 
-    res.json(listing);
+    const listingWithReputation = await attachSellerReputation(listing);
+
+    res.json(listingWithReputation);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

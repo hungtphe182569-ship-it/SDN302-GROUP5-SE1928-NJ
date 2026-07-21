@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import SellerReputation from "../../components/SellerReputation";
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
@@ -270,9 +271,12 @@ function Checkout() {
                   </span>
                 </div>
               </div>
-              <p className="text-sm text-gray-500 mb-5 ml-12">
-                100% positive feedback
-              </p>
+              <div className="mb-5 ml-12">
+                <SellerReputation
+                  reputation={listing.sellerReputation}
+                  compact
+                />
+              </div>
 
               <div className="flex gap-4">
                 <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 border border-gray-200">
