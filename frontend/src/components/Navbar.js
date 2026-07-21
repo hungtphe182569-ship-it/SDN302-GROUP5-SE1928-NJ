@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -6,11 +6,15 @@ function Navbar({ hideCategories = false }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  
+  // STATE MỚI: Lưu số lượng khiếu nại đang chờ xử lý
+  const [pendingDisputes, setPendingDisputes] = useState(0);
 
   const handleLogout = () => {
     logout();
     navigate("/");
   };
+  
   const handleSearch = () => {
     if (searchQuery.trim()) {
       navigate(`/listings?search=${encodeURIComponent(searchQuery)}`);
@@ -19,6 +23,32 @@ function Navbar({ hideCategories = false }) {
     }
   };
 
+  // EFFECT MỚI: Tự động gọi API đếm số khiếu nại khi user đăng nhập
+  useEffect(() => {
+    if (user) {
+      const fetchPendingDisputes = async () => {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch("http://localhost:5000/api/disputes", {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            // Lọc ra những đơn hàng có trạng thái "OPEN" (Mới tạo/Chưa xử lý)
+            const openCount = data.filter(d => d.status === "OPEN").length;
+            setPendingDisputes(openCount);
+          }
+        } catch (error) {
+          console.error("Lỗi đếm số lượng khiếu nại:", error);
+        }
+      };
+      
+      fetchPendingDisputes();
+    }
+  }, [user]);
+
+  // Đã thêm cờ `isDispute: true` vào mục khiếu nại để render badge
   const myEbayItems = [
     { label: "Summary", to: null },
     { label: "Recently Viewed", to: null },
@@ -36,7 +66,7 @@ function Navbar({ hideCategories = false }) {
     { label: "My Collection", to: null },
     { label: "Messages", to: "/messages" },
     { label: "PSA Vault", to: null },
-    { label: "Issue Resolution Center", to: "/complaints" },
+    { label: "My Disputes (Khiếu nại)", to: "/disputes/my", isDispute: true },
   ];
 
   return (
@@ -96,8 +126,16 @@ function Navbar({ hideCategories = false }) {
 
             {/* My eBay dropdown */}
             <div className="relative group">
-              <div className="flex items-center gap-1 cursor-pointer hover:underline">
+              <div className="flex items-center gap-1 cursor-pointer hover:underline relative">
                 <span>My eBay</span>
+                
+                {/* HIỂN THỊ CHẤM ĐỎ (BADGE) NẾU CÓ KHIẾU NẠI CHỜ XỬ LÝ */}
+                {pendingDisputes > 0 && (
+                  <span className="absolute -top-1.5 -right-3 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full flex items-center justify-center shadow-sm">
+                    {pendingDisputes}
+                  </span>
+                )}
+
                 <svg
                   className="w-3 h-3"
                   fill="none"
@@ -114,20 +152,26 @@ function Navbar({ hideCategories = false }) {
               </div>
 
               {/* Dropdown panel */}
-              <div className="absolute left-[-20px] top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-xl z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 py-0.5">
-                {myEbayItems.map(({ label, to }) =>
+              <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-xl z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 py-0.5">
+                {myEbayItems.map(({ label, to, isDispute }) =>
                   to ? (
                     <Link
                       key={label}
                       to={to}
-                      className="block px-3 py-1 text-xs text-gray-800 hover:bg-gray-50 hover:text-blue-600 transition-colors"
+                      className="px-3 py-1.5 text-xs text-gray-800 hover:bg-gray-50 hover:text-blue-600 transition-colors flex justify-between items-center"
                     >
-                      {label}
+                      <span>{label}</span>
+                      {/* HIỂN THỊ BADGE BÊN TRONG DROPDOWN */}
+                      {isDispute && pendingDisputes > 0 && (
+                        <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                          {pendingDisputes} Mới
+                        </span>
+                      )}
                     </Link>
                   ) : (
                     <span
                       key={label}
-                      className="block px-3 py-1 text-xs text-gray-800 cursor-default pointer-events-none"
+                      className="block px-3 py-1.5 text-xs text-gray-800 cursor-default pointer-events-none"
                       title="Chưa phát triển"
                     >
                       {label}
