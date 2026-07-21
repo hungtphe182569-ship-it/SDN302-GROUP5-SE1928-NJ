@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
 const User = require("../models/User");
+const logMessageDebug = require("../utils/messageDebugLogger");
 
 module.exports = (io) => {
   const onlineUsers = new Map();
@@ -80,6 +81,7 @@ module.exports = (io) => {
         });
 
         await message.populate("senderId", "name username avatar");
+        logMessageDebug("socket_send", message);
 
         // Cập nhật lastMessage
         conversation.lastMessage = {
@@ -91,6 +93,7 @@ module.exports = (io) => {
 
         // Broadcast tới tất cả trong room
         io.to(conversationId).emit("message:receive", message);
+        logMessageDebug("socket_broadcast", message);
 
         // Notify receiver nếu không ở trong room
         const receiverId = conversation.participants

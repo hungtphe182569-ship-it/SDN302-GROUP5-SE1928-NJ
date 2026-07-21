@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import StarRating from "../../components/StarRating";
+import SellerReputation from "../../components/SellerReputation";
 import api from "../../services/api";
 
 const formatPrice = (price) =>
@@ -81,6 +82,13 @@ function ProductCard({ listing }) {
         <p className="text-xs text-gray-400 mt-1">
           by {listing.sellerId?.username || "seller"}
         </p>
+        <div className="mt-2">
+          <SellerReputation
+            reputation={listing.sellerReputation}
+            compact
+            badgeOnly
+          />
+        </div>
       </div>
     </div>
   );

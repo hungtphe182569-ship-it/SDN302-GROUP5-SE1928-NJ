@@ -1,5 +1,6 @@
 const Conversation = require("../models/Conversation");
 const Message = require("../models/Message");
+const logMessageDebug = require("../utils/messageDebugLogger");
 
 // GET /api/chat/conversations - lấy tất cả conversations của user
 exports.getConversations = async (req, res) => {
@@ -105,6 +106,7 @@ exports.sendMessage = async (req, res) => {
     await conversation.save();
 
     await message.populate("senderId", "name username avatar");
+    logMessageDebug("rest_send", message);
     res.status(201).json(message);
   } catch (error) {
     res.status(500).json({ message: error.message });
