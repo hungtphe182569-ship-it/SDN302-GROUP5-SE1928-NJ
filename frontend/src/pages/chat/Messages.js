@@ -5,7 +5,15 @@ import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5000");
+let socket = null;
+const getSocket = (token) => {
+  if (!socket) {
+    socket = io("http://localhost:5000", {
+      auth: { token },
+    });
+  }
+  return socket;
+};
 
 const formatTime = (date) => {
   if (!date) return "";
@@ -33,6 +41,7 @@ function Messages() {
   const [isTyping, setIsTyping] = useState(false);
   const [activeFilter, setActiveFilter] = useState("Inbox");
   const messagesEndRef = useRef(null);
+  const socketRef = useRef(null);
   const typingTimeout = useRef(null);
 
   useEffect(() => {
@@ -41,10 +50,12 @@ function Messages() {
       navigate("/login");
       return;
     }
+    const token = localStorage.getItem("token");
+    const s = getSocket(token);
+    socketRef.current = s;
     fetchConversations();
-    socket.emit("user:join", user._id);
 
-    socket.on("message:receive", (message) => {
+    s.on("message:receive", (message) => {
       if (selected && message.conversationId === selected._id) {
         setMessages((prev) =>
           prev.find((m) => m._id === message._id) ? prev : [...prev, message],
@@ -65,13 +76,13 @@ function Messages() {
       );
     });
 
-    socket.on("typing:start", () => setIsTyping(true));
-    socket.on("typing:stop", () => setIsTyping(false));
+    s.on("typing:start", () => setIsTyping(true));
+    s.on("typing:stop", () => setIsTyping(false));
 
     return () => {
-      socket.off("message:receive");
-      socket.off("typing:start");
-      socket.off("typing:stop");
+      s.off("message:receive");
+      s.off("typing:start");
+      s.off("typing:stop");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, selected]);
@@ -94,7 +105,7 @@ function Messages() {
   const selectConversation = async (conv) => {
     setSelected(conv);
     setMsgLoading(true);
-    socket.emit("conversation:join", conv._id);
+    socketRef.current.emit("conversation:join", conv._id);
     try {
       const res = await api.get(`/chat/conversations/${conv._id}/messages`);
       setMessages(res.data);
@@ -107,12 +118,12 @@ function Messages() {
 
   const handleSend = () => {
     if (!input.trim() || !selected) return;
-    socket.emit("message:send", {
+    socketRef.current.emit("message:send", {
       conversationId: selected._id,
       content: input.trim(),
-      senderId: user._id,
+      // senderId không cần gửi — server tự lấy từ JWT
     });
-    socket.emit("typing:stop", { conversationId: selected._id });
+    socketRef.current.emit("typing:stop", { conversationId: selected._id });
     setInput("");
   };
 
@@ -121,10 +132,10 @@ function Messages() {
       e.preventDefault();
       handleSend();
     }
-    socket.emit("typing:start", { conversationId: selected?._id });
+    socketRef.current.emit("typing:start", { conversationId: selected?._id });
     clearTimeout(typingTimeout.current);
     typingTimeout.current = setTimeout(() => {
-      socket.emit("typing:stop", { conversationId: selected?._id });
+      socketRef.current.emit("typing:stop", { conversationId: selected?._id });
     }, 1500);
   };
 

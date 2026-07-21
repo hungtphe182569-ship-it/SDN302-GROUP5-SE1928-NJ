@@ -107,7 +107,8 @@ function OrderDetail() {
   const isBuyer =
     order.buyerId?._id === user?._id || order.buyerId === user?._id;
   const canCancel =
-    isBuyer && ["pending", "awaiting_payment"].includes(order.status);
+    isBuyer &&
+    ["pending", "awaiting_payment", "awaiting_shipment"].includes(order.status);
   const canReview =
     isBuyer && order.status === "delivered" && !order.isReviewed;
   const stepIndex = STATUS_STEPS.indexOf(order.status);
@@ -145,7 +146,7 @@ function OrderDetail() {
 
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-          <Link to="/orders" className="hover:underline text-blue-600">
+          <Link to="/my-orders" className="hover:underline text-blue-600">
             My Orders
           </Link>
           <span>/</span>
@@ -327,7 +328,7 @@ function OrderDetail() {
         {/* Action buttons */}
         <div className="flex gap-3">
           <Link
-            to="/orders"
+            to="/my-orders"
             className="flex-1 text-center border border-gray-300 text-gray-700 hover:bg-gray-50 py-2.5 rounded-full text-sm font-medium transition"
           >
             Back to Orders

@@ -10,10 +10,18 @@ import PrivacyNotice from "./pages/PrivacyNotice";
 import ProductListing from "./pages/listing/ProductListing";
 import ProductDetail from "./pages/listing/ProductDetail";
 import Checkout from "./pages/listing/Checkout";
+import ReviewOrder from "./pages/listing/ReviewOrder";
 import NotFound from "./pages/NotFound";
 import Messages from "./pages/chat/Messages";
+import SellerListings from "./pages/SellerListings";
+import Sell from "./pages/Sell";
+import SellerOrders from "./pages/SellerOrders";
 import MyOrders from "./pages/orders/MyOrders";
 import OrderDetail from "./pages/orders/OrderDetail";
+import CreateDispute from "./pages/dispute/CreateDispute";
+import DisputeList from "./pages/dispute/DisputeList";
+import DisputeDetail from "./pages/dispute/DisputeDetail";
+
 function App() {
   return (
     <AuthProvider>
@@ -27,10 +35,18 @@ function App() {
           <Route path="/listings" element={<ProductListing />} />
           <Route path="/listing/:id" element={<ProductDetail />} />
           <Route path="/checkout/:id" element={<Checkout />} />
+          <Route path="/review/:orderId" element={<ReviewOrder />} />
           <Route path="/messages" element={<Messages />} />
-          <Route path="/orders" element={<MyOrders />} />
+          <Route path="/my-orders" element={<MyOrders />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/sell" element={<Sell />} />
+          <Route path="/seller/listings" element={<SellerListings />} />
+          <Route path="/seller/orders" element={<SellerOrders />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/disputes/create/:orderId" element={<CreateDispute />} />
+          <Route path="/disputes/my" element={<DisputeList />} />
+          <Route path="/disputes/:id" element={<DisputeDetail />} />
+
         </Routes>
       </BrowserRouter>
     </AuthProvider>

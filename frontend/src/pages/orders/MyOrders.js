@@ -149,6 +149,10 @@ function MyOrders() {
               );
               const canReview =
                 order.status === "delivered" && !order.isReviewed;
+              
+              // Điều kiện để được khiếu nại (có thể tùy chỉnh lại theo logic của bạn)
+              // Ví dụ: Không cho khiếu nại nếu đơn đã hủy
+              const canDispute = order.status !== "cancelled";
 
               return (
                 <div
@@ -222,6 +226,17 @@ function MyOrders() {
                       >
                         View details
                       </Link>
+
+                      {/* --- THÊM NÚT KHIẾU NẠI TẠI ĐÂY --- */}
+                      {canDispute && (
+                        <Link
+                          to={`/disputes/create/${order._id}`}
+                          className="text-center text-sm text-orange-600 border border-orange-600 hover:bg-orange-50 px-4 py-1.5 rounded-full transition"
+                        >
+                          Dispute
+                        </Link>
+                      )}
+
                       {canReview && (
                         <Link
                           to={`/review/${order._id}`}
