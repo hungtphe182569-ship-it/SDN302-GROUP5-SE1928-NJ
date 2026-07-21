@@ -30,6 +30,17 @@ const reviewSchema = new mongoose.Schema(
       min: 1,
       max: 5,
     },
+    feedbackType: {
+      type: String,
+      enum: ["positive", "neutral", "negative"],
+      default: "positive",
+    },
+    detailedRatings: {
+      itemDescription: { type: Number, min: 1, max: 5 },
+      communication: { type: Number, min: 1, max: 5 },
+      shippingTime: { type: Number, min: 1, max: 5 },
+      shippingCost: { type: Number, min: 1, max: 5 },
+    },
     comment: {
       type: String,
       required: true,

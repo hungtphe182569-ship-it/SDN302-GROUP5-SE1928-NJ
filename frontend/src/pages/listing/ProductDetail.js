@@ -50,7 +50,7 @@ function RatingSummary({ title, reviews, averageRating, reviewCount, onWriteRevi
             <div key={item.rating} className="grid grid-cols-[42px_1fr_44px] gap-3 items-center">
               <div className="flex items-center justify-end gap-1 text-sm font-medium text-gray-700">
                 <span>{item.rating}</span>
-                <span className="text-amber-400">?</span>
+                <span className="text-amber-400">{"\u2605"}</span>
               </div>
               <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
                 <div
@@ -75,6 +75,34 @@ function RatingSummary({ title, reviews, averageRating, reviewCount, onWriteRevi
           Write a review
         </button>
       </div>
+    </div>
+  );
+}
+
+function DetailedSellerRatings({ reputation }) {
+  const details = reputation?.detailedRatings || {};
+  const rows = [
+    { key: "itemDescription", label: "Item description" },
+    { key: "communication", label: "Communication" },
+    { key: "shippingTime", label: "Shipping time" },
+    { key: "shippingCost", label: "Shipping cost" },
+  ];
+
+  if (!reputation?.totalReviews) return null;
+
+  return (
+    <div className="mt-5 grid grid-cols-1 gap-3 border-t border-gray-100 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+      {rows.map((row) => (
+        <div key={row.key}>
+          <p className="text-xs font-medium text-gray-500">{row.label}</p>
+          <div className="mt-1 flex items-center gap-2">
+            <StarRating value={details[row.key] || 0} />
+            <span className="text-sm font-semibold text-gray-800">
+              {(details[row.key] || 0).toFixed(1)}
+            </span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -122,6 +150,13 @@ function RatingPicker({ value, onChange }) {
 function ProductReviewModal({ listing, user, onClose, onSubmitted }) {
   const navigate = useNavigate();
   const [rating, setRating] = useState(5);
+  const [feedbackType, setFeedbackType] = useState("positive");
+  const [detailedRatings, setDetailedRatings] = useState({
+    itemDescription: 5,
+    communication: 5,
+    shippingTime: 5,
+    shippingCost: 5,
+  });
   const [comment, setComment] = useState("");
   const [eligibleOrder, setEligibleOrder] = useState(null);
   const [checkingOrder, setCheckingOrder] = useState(Boolean(user));
@@ -175,6 +210,8 @@ function ProductReviewModal({ listing, user, onClose, onSubmitted }) {
       await api.post("/reviews", {
         orderId: eligibleOrder._id,
         rating,
+        feedbackType,
+        detailedRatings,
         comment: comment.trim(),
       });
       await onSubmitted?.();
@@ -220,10 +257,66 @@ function ProductReviewModal({ listing, user, onClose, onSubmitted }) {
           </div>
 
           <div className="mt-6">
+            <p className="mb-3 text-sm font-semibold text-gray-700">
+              Overall feedback
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { value: "positive", label: "Positive" },
+                { value: "neutral", label: "Neutral" },
+                { value: "negative", label: "Negative" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setFeedbackType(option.value)}
+                  className={`rounded-full border py-2 text-sm font-semibold transition ${
+                    feedbackType === option.value
+                      ? "border-blue-600 bg-blue-50 text-blue-700"
+                      : "border-gray-300 text-gray-700 hover:border-blue-400"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6">
             <p className="mb-3 text-center text-sm font-semibold text-gray-700">
               How would you rate this product?
             </p>
             <RatingPicker value={rating} onChange={setRating} />
+          </div>
+
+          <div className="mt-6 rounded-xl border border-gray-200 p-4">
+            <p className="mb-3 text-sm font-semibold text-gray-800">
+              Detailed seller ratings
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {[
+                { key: "itemDescription", label: "Item description" },
+                { key: "communication", label: "Seller communication" },
+                { key: "shippingTime", label: "Shipping time" },
+                { key: "shippingCost", label: "Shipping cost" },
+              ].map((field) => (
+                <div key={field.key}>
+                  <p className="mb-1 text-xs font-medium text-gray-600">
+                    {field.label}
+                  </p>
+                  <StarRating
+                    value={detailedRatings[field.key]}
+                    interactive
+                    onChange={(value) =>
+                      setDetailedRatings((prev) => ({
+                        ...prev,
+                        [field.key]: value,
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           <textarea
@@ -575,6 +668,7 @@ function ProductDetail() {
               </Link>
             </div>
           </div>
+          <DetailedSellerRatings reputation={listing.sellerReputation} />
         </div>
 
         {/* Reviews section */}
@@ -619,6 +713,9 @@ function ProductDetail() {
                           </div>
                         </div>
                       </div>
+                      <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold capitalize text-gray-700">
+                        {review.feedbackType || "positive"}
+                      </span>
                       <span className="text-xs text-gray-400 flex-shrink-0">
                         {new Date(review.createdAt).toLocaleDateString("vi-VN")}
                       </span>
@@ -626,6 +723,14 @@ function ProductDetail() {
                     <p className="text-sm text-gray-700 leading-relaxed mt-3 ml-12">
                       {review.comment}
                     </p>
+                    {review.detailedRatings && (
+                      <div className="ml-12 mt-3 grid grid-cols-1 gap-2 text-xs text-gray-500 sm:grid-cols-2 lg:grid-cols-4">
+                        <span>Item: {review.detailedRatings.itemDescription || "-"} / 5</span>
+                        <span>Communication: {review.detailedRatings.communication || "-"} / 5</span>
+                        <span>Shipping time: {review.detailedRatings.shippingTime || "-"} / 5</span>
+                        <span>Shipping cost: {review.detailedRatings.shippingCost || "-"} / 5</span>
+                      </div>
+                    )}
                     {review.isVerifiedPurchase && (
                       <p className="text-xs font-medium text-green-700 mt-2 ml-12">
                         Verified purchase

@@ -175,6 +175,15 @@ const reviewComments = [
   "Product is clean, shipped safely, and feels reliable.",
 ];
 
+const reviewDetails = [
+  { itemDescription: 5, communication: 5, shippingTime: 5, shippingCost: 5 },
+  { itemDescription: 4, communication: 5, shippingTime: 4, shippingCost: 4 },
+  { itemDescription: 5, communication: 4, shippingTime: 5, shippingCost: 5 },
+  { itemDescription: 4, communication: 4, shippingTime: 4, shippingCost: 5 },
+  { itemDescription: 5, communication: 5, shippingTime: 5, shippingCost: 4 },
+  { itemDescription: 5, communication: 5, shippingTime: 4, shippingCost: 5 },
+];
+
 const buildOrderData = ({ buyer, seller, listing, isReviewed }) => ({
   buyerId: buyer._id,
   sellerId: seller._id,
@@ -252,6 +261,8 @@ const seed = async () => {
       buyerId: buyer._id,
       sellerId: seller._id,
       rating: [5, 4, 5, 4, 5, 5][index],
+      feedbackType: ["positive", "positive", "positive", "neutral", "positive", "positive"][index],
+      detailedRatings: reviewDetails[index],
       comment: reviewComments[index],
       images: [],
       isVerifiedPurchase: true,
