@@ -4,6 +4,7 @@ const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
 const connectDB = require("./config/db");
+const { generalLimiter } = require("./middleware/rateLimiter");
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -17,6 +18,7 @@ connectDB();
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/api", generalLimiter);
 
 // Routes (sẽ thêm dần)
 app.use("/api/auth", require("./routes/auth"));
