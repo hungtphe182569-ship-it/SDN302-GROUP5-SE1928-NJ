@@ -18,7 +18,7 @@ const listings = [
     description:
       "Apple iPhone 13 128GB Unlocked in excellent condition with 90%+ battery health.",
     condition: "like_new",
-    images: [],
+    images: ["/seed-images/smartphone.png"],
     pricing: { currency: "VND", fixedPrice: 8323071 },
     totalQuantity: 5,
     status: "active",
@@ -31,7 +31,7 @@ const listings = [
     description:
       "Dyson UP30 Ball Animal 3 vacuum cleaner in nickel/silver. Certified refurbished.",
     condition: "good",
-    images: [],
+    images: ["/seed-images/home-garden.png"],
     pricing: { currency: "VND", fixedPrice: 5531767 },
     totalQuantity: 3,
     status: "active",
@@ -43,7 +43,7 @@ const listings = [
     subtitle: "Black - Brand New",
     description: "Sony WH-1000XM5 industry leading noise canceling headphones.",
     condition: "new",
-    images: [],
+    images: ["/seed-images/tech.png"],
     pricing: { currency: "VND", fixedPrice: 6500000 },
     totalQuantity: 6,
     status: "active",
@@ -56,7 +56,7 @@ const listings = [
     description:
       "Samsung Galaxy S23 Ultra 256GB Phantom Black factory unlocked.",
     condition: "new",
-    images: [],
+    images: ["/seed-images/smartphone.png"],
     pricing: { currency: "VND", fixedPrice: 12000000 },
     totalQuantity: 3,
     status: "active",
@@ -68,7 +68,7 @@ const listings = [
     subtitle: "Chicago - Size 42",
     description: "Nike Air Jordan 1 Retro High OG Chicago colorway size 42.",
     condition: "new",
-    images: [],
+    images: ["/seed-images/shoes.png"],
     pricing: { currency: "VND", fixedPrice: 4800000 },
     totalQuantity: 1,
     status: "active",
@@ -81,7 +81,7 @@ const listings = [
     description:
       "Apple MacBook Pro 14 inch with M3 Pro chip, 18GB RAM, 512GB SSD.",
     condition: "new",
-    images: [],
+    images: ["/seed-images/laptop.png"],
     pricing: { currency: "VND", fixedPrice: 45000000 },
     totalQuantity: 2,
     status: "active",
@@ -93,7 +93,7 @@ const listings = [
     subtitle: "Body Only",
     description: "Canon EOS R6 Mark II mirrorless camera body only.",
     condition: "new",
-    images: [],
+    images: ["/seed-images/lenses-and-filters.png"],
     pricing: { currency: "VND", fixedPrice: 52000000 },
     totalQuantity: 1,
     status: "active",
@@ -105,12 +105,64 @@ const listings = [
     subtitle: "New Sealed Box",
     description: "Lego Technic Bugatti Chiron set 42083 new and sealed.",
     condition: "new",
-    images: [],
+    images: ["/seed-images/trading-cards.png"],
     pricing: { currency: "VND", fixedPrice: 3200000 },
     totalQuantity: 7,
     status: "active",
     isFeatured: false,
     stats: { views: 0, watchers: 0, soldQuantity: 0 },
+  },
+  {
+    title: "Apple iPad 9th Gen 64GB Wi-Fi",
+    subtitle: "Space Gray - Excellent condition",
+    description:
+      "Apple iPad 9th generation with 64GB storage and Wi-Fi. Clean screen, strong battery, and ready to use.",
+    condition: "like_new",
+    images: ["/seed-images/tablet.png"],
+    pricing: { currency: "VND", fixedPrice: 4372675 },
+    totalQuantity: 4,
+    status: "active",
+    isFeatured: false,
+    stats: { views: 0, watchers: 0, soldQuantity: 1 },
+  },
+  {
+    title: "Mechanical Keyboard RGB Hot-swappable",
+    subtitle: "Compact 75% layout",
+    description:
+      "RGB mechanical keyboard with hot-swappable switches, compact layout, and USB-C connection.",
+    condition: "new",
+    images: ["/seed-images/keyboard.png"],
+    pricing: { currency: "VND", fixedPrice: 1290000 },
+    totalQuantity: 9,
+    status: "active",
+    isFeatured: false,
+    stats: { views: 0, watchers: 0, soldQuantity: 2 },
+  },
+  {
+    title: "Ronaldinho Brazil Retro Football Shirt",
+    subtitle: "Collector jersey - Size L",
+    description:
+      "Retro Brazil football shirt inspired by Ronaldinho era. Great for collectors and casual wear.",
+    condition: "good",
+    images: ["/seed-images/ronadinho-shirt.png"],
+    pricing: { currency: "VND", fixedPrice: 890000 },
+    totalQuantity: 3,
+    status: "active",
+    isFeatured: false,
+    stats: { views: 0, watchers: 0, soldQuantity: 1 },
+  },
+  {
+    title: "Trading Cards Mixed Collector Lot",
+    subtitle: "Sports and entertainment cards",
+    description:
+      "Mixed collector lot with protected trading cards. Good starter pack for collectors.",
+    condition: "good",
+    images: ["/seed-images/trading-cards.png"],
+    pricing: { currency: "VND", fixedPrice: 740000 },
+    totalQuantity: 5,
+    status: "active",
+    isFeatured: true,
+    stats: { views: 0, watchers: 0, soldQuantity: 1 },
   },
 ];
 
@@ -121,6 +173,15 @@ const reviewComments = [
   "Exactly as listed. I would buy from this seller again.",
   "Great value for the price. Communication was clear.",
   "Product is clean, shipped safely, and feels reliable.",
+];
+
+const reviewDetails = [
+  { itemDescription: 5, communication: 5, shippingTime: 5, shippingCost: 5 },
+  { itemDescription: 4, communication: 5, shippingTime: 4, shippingCost: 4 },
+  { itemDescription: 5, communication: 4, shippingTime: 5, shippingCost: 5 },
+  { itemDescription: 4, communication: 4, shippingTime: 4, shippingCost: 5 },
+  { itemDescription: 5, communication: 5, shippingTime: 5, shippingCost: 4 },
+  { itemDescription: 5, communication: 5, shippingTime: 4, shippingCost: 5 },
 ];
 
 const buildOrderData = ({ buyer, seller, listing, isReviewed }) => ({
@@ -200,6 +261,8 @@ const seed = async () => {
       buyerId: buyer._id,
       sellerId: seller._id,
       rating: [5, 4, 5, 4, 5, 5][index],
+      feedbackType: ["positive", "positive", "positive", "neutral", "positive", "positive"][index],
+      detailedRatings: reviewDetails[index],
       comment: reviewComments[index],
       images: [],
       isVerifiedPurchase: true,
@@ -222,17 +285,22 @@ const seed = async () => {
       }
     }
 
-    const testListing = insertedListings[6] || insertedListings[0];
-    const reviewTestOrder = await Order.create(
-      buildOrderData({ buyer, seller, listing: testListing, isReviewed: false }),
+    const feedbackOrders = await Order.insertMany(
+      insertedListings.slice(6).map((listing) =>
+        buildOrderData({ buyer, seller, listing, isReviewed: false }),
+      ),
     );
 
     console.log(`Inserted ${insertedListings.length} listings`);
     console.log(`Inserted ${reviewsToInsert.length} sample reviews`);
+    console.log(`Inserted ${feedbackOrders.length} delivered orders awaiting feedback`);
     console.log("Demo accounts:");
     console.log("  buyer.demo@ebay.local / 123456");
     console.log("  seller.demo@ebay.local / 123456");
-    console.log(`Review test URL: http://localhost:3000/review/${reviewTestOrder._id}`);
+    console.log("Review test URLs:");
+    feedbackOrders.forEach((order) => {
+      console.log(`  http://localhost:3000/review/${order._id}`);
+    });
 
     process.exit(0);
   } catch (error) {

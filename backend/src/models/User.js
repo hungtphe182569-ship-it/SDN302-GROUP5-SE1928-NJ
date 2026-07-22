@@ -29,6 +29,16 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    sellerProfile: {
+      storeName: { type: String, default: "" },
+      bio: { type: String, default: "" },
+      phone: { type: String, default: "" },
+      location: { type: String, default: "" },
+      businessType: { type: String, default: "Individual" },
+      responseTime: { type: String, default: "Within 24 hours" },
+      returnPolicy: { type: String, default: "30-day returns" },
+      shippingFrom: { type: String, default: "" },
+    },
     role: {
       type: String,
       enum: ["buyer", "seller"],

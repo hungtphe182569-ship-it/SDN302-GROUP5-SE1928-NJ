@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import SellerReputation from "./SellerReputation";
 import { io } from "socket.io-client";
 
 let socket = null;
@@ -17,6 +18,7 @@ const getSocket = (token) => {
 function ChatWidget({
   sellerId,
   sellerName,
+  sellerReputation,
   listingId,
   listingTitle,
   listingPrice,
@@ -142,7 +144,7 @@ function ChatWidget({
         onClick={openChat}
         className="w-full border-2 border-blue-600 text-blue-600 hover:bg-blue-50 py-3 rounded-full font-semibold text-sm transition flex items-center justify-center gap-2"
       >
-        💬 Message seller
+        Message seller
       </button>
     );
   }
@@ -195,9 +197,7 @@ function ChatWidget({
             <p className="text-sm font-semibold text-gray-900">
               {sellerName || "seller"}
             </p>
-            <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-              <span className="text-green-600">●</span> 100% positive feedback
-            </p>
+            <SellerReputation reputation={sellerReputation} compact />
           </div>
         </div>
 

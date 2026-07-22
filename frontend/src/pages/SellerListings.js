@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import {
   getMyListings,
   createListing,
@@ -10,6 +11,7 @@ import {
 
 export default function SellerListings() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [listings, setListings] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -166,6 +168,12 @@ export default function SellerListings() {
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-150 hover:bg-slate-800 hover:text-white"
           >
             <span className="text-lg">📋</span> Received Orders
+          </button>
+          <button
+            onClick={() => navigate(`/seller/${user?._id}`)}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-all duration-150 hover:bg-slate-800 hover:text-white"
+          >
+            <span className="text-lg">Profile</span>
           </button>
         </nav>
       </aside>

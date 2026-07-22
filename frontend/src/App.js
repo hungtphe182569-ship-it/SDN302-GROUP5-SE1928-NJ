@@ -14,6 +14,7 @@ import ReviewOrder from "./pages/listing/ReviewOrder";
 import NotFound from "./pages/NotFound";
 import Messages from "./pages/chat/Messages";
 import SellerListings from "./pages/SellerListings";
+import SellerProfile from "./pages/SellerProfile";
 import Sell from "./pages/Sell";
 import SellerOrders from "./pages/SellerOrders";
 import MyOrders from "./pages/orders/MyOrders";
@@ -42,6 +43,7 @@ function App() {
           <Route path="/sell" element={<Sell />} />
           <Route path="/seller/listings" element={<SellerListings />} />
           <Route path="/seller/orders" element={<SellerOrders />} />
+          <Route path="/seller/:id" element={<SellerProfile />} />
           <Route path="*" element={<NotFound />} />
           <Route path="/disputes/create/:orderId" element={<CreateDispute />} />
           <Route path="/disputes/my" element={<DisputeList />} />

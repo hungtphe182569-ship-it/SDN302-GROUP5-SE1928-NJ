@@ -15,6 +15,13 @@ function ReviewOrder() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [rating, setRating] = useState(5);
+  const [feedbackType, setFeedbackType] = useState("positive");
+  const [detailedRatings, setDetailedRatings] = useState({
+    itemDescription: 5,
+    communication: 5,
+    shippingTime: 5,
+    shippingCost: 5,
+  });
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
 
@@ -39,6 +46,14 @@ function ReviewOrder() {
       setExistingReview(reviewRes.data);
       if (reviewRes.data) {
         setRating(reviewRes.data.rating);
+        setFeedbackType(reviewRes.data.feedbackType || "positive");
+        setDetailedRatings({
+          itemDescription:
+            reviewRes.data.detailedRatings?.itemDescription || 5,
+          communication: reviewRes.data.detailedRatings?.communication || 5,
+          shippingTime: reviewRes.data.detailedRatings?.shippingTime || 5,
+          shippingCost: reviewRes.data.detailedRatings?.shippingCost || 5,
+        });
         setComment(reviewRes.data.comment);
       }
     } catch (err) {
@@ -61,6 +76,8 @@ function ReviewOrder() {
       const res = await api.post("/reviews", {
         orderId,
         rating,
+        feedbackType,
+        detailedRatings,
         comment,
       });
       setExistingReview(res.data);
@@ -102,6 +119,17 @@ function ReviewOrder() {
   const isBuyer = order.buyerId?._id === user?._id;
   const canReview =
     isBuyer && order.status === "delivered" && !existingReview && !order.isReviewed;
+  const feedbackOptions = [
+    { value: "positive", label: "Positive" },
+    { value: "neutral", label: "Neutral" },
+    { value: "negative", label: "Negative" },
+  ];
+  const detailedRatingFields = [
+    { key: "itemDescription", label: "Item description" },
+    { key: "communication", label: "Seller communication" },
+    { key: "shippingTime", label: "Shipping time" },
+    { key: "shippingCost", label: "Shipping cost" },
+  ];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -159,6 +187,9 @@ function ReviewOrder() {
               <p className="text-sm font-semibold text-gray-800 mb-2">
                 You already left feedback for this order.
               </p>
+              <span className="inline-flex mb-3 px-2.5 py-1 rounded-full bg-gray-100 text-xs font-semibold text-gray-700 capitalize">
+                {existingReview.feedbackType || "positive"}
+              </span>
               <StarRating value={existingReview.rating} size="md" />
               <p className="text-sm text-gray-700 mt-3 leading-relaxed">
                 {existingReview.comment}
@@ -194,6 +225,26 @@ function ReviewOrder() {
           ) : (
             <form onSubmit={handleSubmit} className="pt-6">
               <label className="block text-sm font-semibold text-gray-800 mb-2">
+                Overall feedback
+              </label>
+              <div className="grid grid-cols-3 gap-2 mb-5">
+                {feedbackOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setFeedbackType(option.value)}
+                    className={`border rounded-full py-2 text-sm font-semibold transition ${
+                      feedbackType === option.value
+                        ? "border-blue-600 bg-blue-50 text-blue-700"
+                        : "border-gray-300 text-gray-700 hover:border-blue-400"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="block text-sm font-semibold text-gray-800 mb-2">
                 How was this item?
               </label>
               <StarRating
@@ -203,6 +254,31 @@ function ReviewOrder() {
                 onChange={setRating}
                 className="mb-5"
               />
+
+              <div className="border border-gray-200 rounded-xl p-4 mb-5">
+                <h3 className="text-sm font-semibold text-gray-800 mb-3">
+                  Detailed seller ratings
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {detailedRatingFields.map((field) => (
+                    <div key={field.key}>
+                      <p className="text-xs font-medium text-gray-600 mb-1">
+                        {field.label}
+                      </p>
+                      <StarRating
+                        value={detailedRatings[field.key]}
+                        interactive
+                        onChange={(value) =>
+                          setDetailedRatings((prev) => ({
+                            ...prev,
+                            [field.key]: value,
+                          }))
+                        }
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <label className="block text-sm font-semibold text-gray-800 mb-2">
                 Tell other buyers about your experience
