@@ -5,6 +5,7 @@ import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import StarRating from "../../components/StarRating";
 import SellerReputation from "../../components/SellerReputation";
+import ChatWidget from "../../components/ChatWidget";
 
 const formatPrice = (price) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
@@ -456,6 +457,10 @@ function ProductDetail() {
       ? reviews.reduce((total, review) => total + review.rating, 0) /
         reviews.length
       : 0);
+  const sellerId = listing.sellerId?._id || listing.sellerId;
+  const isOwnListing = String(user?._id || "") === String(sellerId || "");
+  const isUnavailable =
+    listing.status !== "active" || Number(listing.totalQuantity) <= 0;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -528,7 +533,7 @@ function ProductDetail() {
               {listing.title}
             </h1>
 
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               {reviewCount > 0 ? (
                 <>
                   <StarRating value={averageRating} size="md" />
@@ -541,6 +546,22 @@ function ProductDetail() {
                 </>
               ) : (
                 <span className="text-gray-400">No reviews yet</span>
+              )}
+              {!isOwnListing && (
+                <ChatWidget
+                  sellerId={sellerId}
+                  sellerName={
+                    listing.sellerId?.sellerProfile?.storeName ||
+                    listing.sellerId?.username ||
+                    "seller"
+                  }
+                  sellerReputation={listing.sellerReputation}
+                  listingId={listing._id}
+                  listingTitle={listing.title}
+                  listingPrice={formatPrice(listing.pricing.fixedPrice)}
+                  listingImage={listing.images?.[0]}
+                  buttonStyle="small"
+                />
               )}
             </div>
 
@@ -594,9 +615,13 @@ function ProductDetail() {
 
             {/* Buttons */}
             <div className="flex flex-col gap-3">
-              {user?._id === listing.sellerId?._id ? (
+              {isOwnListing ? (
                 <div className="w-full bg-gray-100 text-gray-500 py-3 rounded-full font-semibold text-sm text-center">
                   This is your listing
+                </div>
+              ) : isUnavailable ? (
+                <div className="w-full bg-red-50 text-red-600 py-3 rounded-full font-semibold text-sm text-center">
+                  This item is currently unavailable
                 </div>
               ) : (
                 <>

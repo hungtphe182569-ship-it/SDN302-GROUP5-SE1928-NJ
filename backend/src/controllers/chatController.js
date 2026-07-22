@@ -27,7 +27,7 @@ exports.getMessages = async (req, res) => {
     }
 
     // Kiểm tra user có trong conversation không
-    if (!conversation.participants.includes(req.userId)) {
+    if (!conversation.participants.map(String).includes(req.userId)) {
       return res.status(403).json({ message: "Không có quyền" });
     }
 
@@ -87,7 +87,7 @@ exports.sendMessage = async (req, res) => {
     if (!conversation) {
       return res.status(404).json({ message: "Conversation không tồn tại" });
     }
-    if (!conversation.participants.includes(req.userId)) {
+    if (!conversation.participants.map(String).includes(req.userId)) {
       return res.status(403).json({ message: "Không có quyền" });
     }
 

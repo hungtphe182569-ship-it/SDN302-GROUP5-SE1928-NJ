@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
@@ -32,6 +32,7 @@ const formatTime = (date) => {
 function Messages() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [conversations, setConversations] = useState([]);
   const [selected, setSelected] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -43,6 +44,7 @@ function Messages() {
   const messagesEndRef = useRef(null);
   const socketRef = useRef(null);
   const typingTimeout = useRef(null);
+  const requestedConversationId = location.state?.conversationId;
 
   useEffect(() => {
     if (authLoading) return;
@@ -95,6 +97,13 @@ function Messages() {
     try {
       const res = await api.get("/chat/conversations");
       setConversations(res.data);
+      const requestedConversation = res.data.find(
+        (conversation) => conversation._id === requestedConversationId,
+      );
+      if (requestedConversation) {
+        await selectConversation(requestedConversation);
+        navigate("/messages", { replace: true });
+      }
     } catch (err) {
       console.error(err);
     } finally {

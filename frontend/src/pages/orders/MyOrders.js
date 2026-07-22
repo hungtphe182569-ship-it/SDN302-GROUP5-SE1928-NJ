@@ -281,12 +281,6 @@ function MyOrders() {
                           Feedback left
                         </span>
                       )}
-                      <Link
-                        to={`/orders/${order._id}`}
-                        className="text-center text-sm text-blue-600 border border-blue-600 hover:bg-blue-50 px-4 py-2 rounded-full transition"
-                      >
-                        View details
-                      </Link>
                       {canCancel && (
                         <button
                           onClick={() => handleCancel(order._id)}
